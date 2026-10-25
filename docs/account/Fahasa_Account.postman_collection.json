@@ -1,0 +1,646 @@
+{
+  "info": {
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Chạy theo thứ tự, bật cookie jar. Mỗi lượt tạo một tài khoản test mới. Đây là MVC form endpoints, dùng x-www-form-urlencoded và Accept: application/json.",
+    "name": "Fahasa - Lê Đình Vượng - Tài khoản"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:44391"
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    },
+    {
+      "key": "username",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              ""
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "url": "{{baseUrl}}/Account/Me",
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "name": "Chưa đăng nhập"
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.collectionVariables.set('csrf', pm.response.json().token);"
+            ]
+          },
+          "listen": "test"
+        },
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('username', 'vuong_' + Date.now());"
+            ]
+          },
+          "listen": "prerequest"
+        }
+      ],
+      "request": {
+        "url": "{{baseUrl}}/Account/Csrf",
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "name": "Lấy CSRF token"
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+              "pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              ""
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "url": "{{baseUrl}}/Account/Register",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "urlencoded": [
+            {
+              "key": "__RequestVerificationToken",
+              "type": "text",
+              "value": "{{csrf}}"
+            },
+            {
+              "key": "Username",
+              "type": "text",
+              "value": "{{username}}"
+            },
+            {
+              "key": "Password",
+              "type": "text",
+              "value": "Vuong_Test_2026!"
+            },
+            {
+              "key": "ConfirmPassword",
+              "type": "text",
+              "value": "Vuong_Test_2026!"
+            },
+            {
+              "key": "FullName",
+              "type": "text",
+              "value": "Lê Đình Vượng"
+            },
+            {
+              "key": "Email",
+              "type": "text",
+              "value": "vuong@example.test"
+            },
+            {
+              "key": "Phone",
+              "type": "text",
+              "value": "0901234567"
+            },
+            {
+              "key": "Role",
+              "type": "text",
+              "value": "Admin"
+            }
+          ],
+          "mode": "urlencoded"
+        }
+      },
+      "name": "Đăng ký hợp lệ và không cho tự nâng quyền"
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 409', () => pm.response.to.have.status(409));",
+              "pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              ""
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "url": "{{baseUrl}}/Account/Register",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "urlencoded": [
+            {
+              "key": "__RequestVerificationToken",
+              "type": "text",
+              "value": "{{csrf}}"
+            },
+            {
+              "key": "Username",
+              "type": "text",
+              "value": "{{username}}"
+            },
+            {
+              "key": "Password",
+              "type": "text",
+              "value": "Vuong_Test_2026!"
+            },
+            {
+              "key": "ConfirmPassword",
+              "type": "text",
+              "value": "Vuong_Test_2026!"
+            },
+            {
+              "key": "FullName",
+              "type": "text",
+              "value": "Lê Đình Vượng"
+            },
+            {
+              "key": "Email",
+              "type": "text",
+              "value": "vuong@example.test"
+            },
+            {
+              "key": "Phone",
+              "type": "text",
+              "value": "0901234567"
+            },
+            {
+              "key": "Role",
+              "type": "text",
+              "value": "Admin"
+            }
+          ],
+          "mode": "urlencoded"
+        }
+      },
+      "name": "Trùng tên đăng nhập"
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              ""
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "url": "{{baseUrl}}/Account/Register",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "urlencoded": [
+            {
+              "key": "__RequestVerificationToken",
+              "type": "text",
+              "value": "{{csrf}}"
+            },
+            {
+              "key": "Username",
+              "type": "text",
+              "value": "ab"
+            },
+            {
+              "key": "Password",
+              "type": "text",
+              "value": "123"
+            },
+            {
+              "key": "ConfirmPassword",
+              "type": "text",
+              "value": "456"
+            },
+            {
+              "key": "FullName",
+              "type": "text",
+              "value": ""
+            },
+            {
+              "key": "Email",
+              "type": "text",
+              "value": "sai-email"
+            }
+          ],
+          "mode": "urlencoded"
+        }
+      },
+      "name": "Đăng ký dữ liệu thiếu và sai"
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              ""
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "url": "{{baseUrl}}/Account/Login",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "urlencoded": [
+            {
+              "key": "__RequestVerificationToken",
+              "type": "text",
+              "value": "{{csrf}}"
+            },
+            {
+              "key": "Username",
+              "type": "text",
+              "value": "{{username}}"
+            },
+            {
+              "key": "Password",
+              "type": "text",
+              "value": "incorrect"
+            }
+          ],
+          "mode": "urlencoded"
+        }
+      },
+      "name": "Sai mật khẩu"
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              ""
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "url": "{{baseUrl}}/Account/Login",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "urlencoded": [
+            {
+              "key": "__RequestVerificationToken",
+              "type": "text",
+              "value": "{{csrf}}"
+            },
+            {
+              "key": "Username",
+              "type": "text",
+              "value": "{{username}}"
+            }
+          ],
+          "mode": "urlencoded"
+        }
+      },
+      "name": "Thiếu mật khẩu"
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              ""
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "url": "{{baseUrl}}/Account/Login",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "urlencoded": [
+            {
+              "key": "__RequestVerificationToken",
+              "type": "text",
+              "value": "{{csrf}}"
+            },
+            {
+              "key": "Username",
+              "type": "text",
+              "value": "' OR 1=1--"
+            },
+            {
+              "key": "Password",
+              "type": "text",
+              "value": "Vuong_Test_2026!"
+            }
+          ],
+          "mode": "urlencoded"
+        }
+      },
+      "name": "SQL injection bị từ chối"
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Customer role', () => pm.expect(pm.response.json().user.Role).to.eql('Customer')); pm.test('No password hash', () => pm.expect(pm.response.text()).not.to.include('PasswordHash'));"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "url": "{{baseUrl}}/Account/Login",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "urlencoded": [
+            {
+              "key": "__RequestVerificationToken",
+              "type": "text",
+              "value": "{{csrf}}"
+            },
+            {
+              "key": "Username",
+              "type": "text",
+              "value": "{{username}}"
+            },
+            {
+              "key": "Password",
+              "type": "text",
+              "value": "Vuong_Test_2026!"
+            }
+          ],
+          "mode": "urlencoded"
+        }
+      },
+      "name": "Đăng nhập hợp lệ"
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.test('Same user', () => pm.expect(pm.response.json().user.Username).to.eql(pm.collectionVariables.get('username')));"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "url": "{{baseUrl}}/Account/Me",
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "name": "Kiểm tra trạng thái sau đăng nhập"
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              "pm.collectionVariables.set('csrf', pm.response.json().token);"
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "url": "{{baseUrl}}/Account/Csrf",
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "name": "Lấy CSRF token"
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              ""
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "url": "{{baseUrl}}/Account/Logout",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "urlencoded": [
+            {
+              "key": "__RequestVerificationToken",
+              "type": "text",
+              "value": "{{csrf}}"
+            }
+          ],
+          "mode": "urlencoded"
+        }
+      },
+      "name": "Đăng xuất"
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 401', () => pm.response.to.have.status(401));",
+              "pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              ""
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "url": "{{baseUrl}}/Account/Me",
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ]
+      },
+      "name": "Không còn xác thực sau đăng xuất"
+    },
+    {
+      "event": [
+        {
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('JSON response', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+              ""
+            ]
+          },
+          "listen": "test"
+        }
+      ],
+      "request": {
+        "url": "{{baseUrl}}/Account/Register",
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "urlencoded": [
+            {
+              "key": "Username",
+              "type": "text",
+              "value": "{{username}}"
+            },
+            {
+              "key": "Password",
+              "type": "text",
+              "value": "Vuong_Test_2026!"
+            },
+            {
+              "key": "ConfirmPassword",
+              "type": "text",
+              "value": "Vuong_Test_2026!"
+            },
+            {
+              "key": "FullName",
+              "type": "text",
+              "value": "Lê Đình Vượng"
+            },
+            {
+              "key": "Email",
+              "type": "text",
+              "value": "vuong@example.test"
+            },
+            {
+              "key": "Phone",
+              "type": "text",
+              "value": "0901234567"
+            },
+            {
+              "key": "Role",
+              "type": "text",
+              "value": "Admin"
+            }
+          ],
+          "mode": "urlencoded"
+        }
+      },
+      "name": "Thiếu CSRF token"
+    }
+  ]
+}
