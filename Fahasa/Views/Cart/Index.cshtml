@@ -1,8 +1,172 @@
-﻿
+@model List<Fahasa.Models.CartItem>
 @{
-    ViewBag.Title = "Index";
+    ViewBag.Title = "Giỏ hàng";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    decimal subtotal = ViewBag.Subtotal ?? 0;
+    decimal shippingFee = ViewBag.ShippingFee ?? 0;
+    decimal totalAmount = ViewBag.TotalAmount ?? 0;
 }
 
-<h2>Index</h2>
+<style>
+    .cart-table th {
+        background-color: #f8f9fa;
+        font-weight: 600;
+    }
+    .cart-book-img {
+        width: 70px;
+        height: 95px;
+        object-fit: contain;
+        border: 1px solid #eee;
+        border-radius: 4px;
+    }
+    .fahasa-red {
+        color: #c92127;
+    }
+    .btn-checkout-link {
+        background-color: #c92127;
+        color: #fff;
+        font-size: 16px;
+        font-weight: bold;
+        padding: 12px 24px;
+        border-radius: 6px;
+        display: block;
+        width: 100%;
+        text-align: center;
+        text-decoration: none;
+        transition: 0.2s;
+    }
+    .btn-checkout-link:hover {
+        background-color: #a81a1f;
+        color: #fff;
+    }
+</style>
 
+<div class="container my-4">
+    <h2 class="mb-4" style="color: #c92127; font-weight: bold; border-bottom: 2px solid #c92127; padding-bottom: 10px;">
+        <i class="glyphicon glyphicon-shopping-cart"></i> GIỎ HÀNG CỦA BẠN
+    </h2>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Warning"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            @TempData["Warning"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center py-5 border rounded bg-light">
+            <h4 class="text-muted">Giỏ hàng của bạn đang trống!</h4>
+            <p class="text-muted">Chưa có sản phẩm nào trong giỏ hàng. Hãy lướt Fahasa để chọn sách bạn thích nhé.</p>
+            <a href="@Url.Action("Index", "Books")" class="btn btn-danger mt-2" style="background-color: #c92127;">
+                Mua sắm ngay
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <div class="col-lg-8 mb-4">
+                <div class="card shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table cart-table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th style="width: 80px;">Sách</th>
+                                    <th>Tên sách</th>
+                                    <th class="text-center" style="width: 130px;">Số lượng</th>
+                                    <th class="text-end" style="width: 110px;">Đơn giá</th>
+                                    <th class="text-end" style="width: 120px;">Thành tiền</th>
+                                    <th class="text-center" style="width: 60px;">Xóa</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <img src="@item.CoverImageUrl" alt="@item.Title" class="cart-book-img"
+                                                 onerror="this.src='https://via.placeholder.com/70x95?text=No+Cover';" />
+                                        </td>
+                                        <td>
+                                            <div class="fw-bold">@item.Title</div>
+                                            <div class="text-muted small">@item.Author</div>
+                                        </td>
+                                        <td class="text-center">
+                                            @using (Html.BeginForm("UpdateQuantity", "Cart", FormMethod.Post, new { @class = "d-inline-flex align-items-center" }))
+                                            {
+                                                <input type="hidden" name="bookId" value="@item.BookId" />
+                                                <input type="number" name="quantity" value="@item.Quantity" min="1" max="50"
+                                                       class="form-control form-control-sm text-center" style="width: 65px;"
+                                                       onchange="this.form.submit()" />
+                                            }
+                                        </td>
+                                        <td class="text-end">@item.Price.ToString("N0") đ</td>
+                                        <td class="text-end fw-bold fahasa-red">@item.LineTotal.ToString("N0") đ</td>
+                                        <td class="text-center">
+                                            <a href="@Url.Action("Remove", "Cart", new { bookId = item.BookId })"
+                                               class="btn btn-sm btn-outline-danger" title="Xóa sản phẩm">
+                                                &times;
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer bg-white d-flex justify-content-between align-items-center py-3">
+                        <a href="@Url.Action("Index", "Books")" class="btn btn-outline-secondary">
+                            &larr; Tiếp tục chọn sách
+                        </a>
+                        <a href="@Url.Action("Clear", "Cart")" class="btn btn-outline-danger btn-sm" onclick="return confirm('Bạn có chắc muốn làm trống giỏ hàng?');">
+                            Xóa toàn bộ giỏ
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="card shadow-sm p-3">
+                    <h5 class="fw-bold pb-2 border-bottom">TỔNG CỘNG ĐƠN HÀNG</h5>
+                    <div class="d-flex justify-content-between mb-2 mt-3">
+                        <span class="text-muted">Tạm tính:</span>
+                        <span class="fw-bold">@subtotal.ToString("N0") đ</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Phí giao hàng:</span>
+                        <span>@(shippingFee == 0 ? "Miễn phí" : shippingFee.ToString("N0") + " đ")</span>
+                    </div>
+                    @if (subtotal < 300000m)
+                    {
+                        <div class="small text-muted mb-2 fst-italic">
+                            Mua thêm <strong>@((300000m - subtotal).ToString("N0")) đ</strong> để được <strong>FREESHIP</strong>!
+                        </div>
+                    }
+                    <hr />
+                    <div class="d-flex justify-content-between mb-4">
+                        <span class="fs-5 fw-bold">Tổng thanh toán:</span>
+                        <span class="fs-4 fw-bold fahasa-red">@totalAmount.ToString("N0") đ</span>
+                    </div>
+
+                    <a href="@Url.Action("Checkout", "Orders")" class="btn-checkout-link">
+                        TIẾN HÀNH THANH TOÁN &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    }
+</div>
