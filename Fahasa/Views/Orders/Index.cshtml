@@ -1,8 +1,78 @@
-﻿
+@model IEnumerable<Fahasa.Models.Order>
 @{
-    ViewBag.Title = "Index";
+    ViewBag.Title = "Lịch sử đơn hàng";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
-<h2>Index</h2>
+<div class="container my-4">
+    <h2 class="mb-4" style="color: #c92127; font-weight: bold; border-bottom: 2px solid #c92127; padding-bottom: 10px;">
+        <i class="glyphicon glyphicon-list-alt"></i> ĐƠN HÀNG CỦA TÔI
+    </h2>
 
+    @if (Model == null || !Model.Any())
+    {
+        <div class="text-center py-5 border rounded bg-light">
+            <h4 class="text-muted">Bạn chưa có đơn hàng nào.</h4>
+            <p class="text-muted">Hãy chọn những cuốn sách hay để trải nghiệm dịch vụ của Fahasa nhé!</p>
+            <a href="@Url.Action("Index", "Books")" class="btn btn-danger" style="background-color: #c92127;">
+                Khám phá sách ngay
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Ngày đặt</th>
+                        <th>Người nhận</th>
+                        <th>Phương thức</th>
+                        <th>Thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Tổng tiền</th>
+                        <th class="text-center">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong style="color: #c92127;">#FHS-@item.OrderId</strong>
+                            </td>
+                            <td>@item.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <div>@item.RecipientName</div>
+                                <div class="text-muted small">@item.RecipientPhone</div>
+                            </td>
+                            <td>@item.PaymentMethod</td>
+                            <td>
+                                @if (item.PaymentStatus == "Paid")
+                                {
+                                    <span class="badge bg-success">Đã thanh toán</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Chưa thanh toán</span>
+                                }
+                            </td>
+                            <td>
+                                <span class="badge bg-primary">@item.OrderStatus</span>
+                            </td>
+                            <td class="text-end fw-bold" style="color: #c92127;">
+                                @item.TotalAmount.ToString("N0") đ
+                            </td>
+                            <td class="text-center">
+                                <a href="@Url.Action("Details", "Orders", new { id = item.OrderId })" class="btn btn-sm btn-outline-danger">
+                                    Chi tiết
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,42 +1,46 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - My ASP.NET Application</title>
+    <title>@ViewBag.Title - Fahasa BookStore</title>
     @Styles.Render("~/Content/css")
     @Scripts.Render("~/bundles/modernizr")
 </head>
 <body>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-dark">
+    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark" style="background-color: #c92127;">
         <div class="container">
-            @Html.ActionLink("Application name", "Index", "Home", new { area = "" }, new { @class = "navbar-brand" })
+            @Html.ActionLink("FAHASA", "Index", "Home", new { area = "" }, new { @class = "navbar-brand fw-bold fs-4", style = "letter-spacing: 1px;" })
             <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
                     aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
                 <ul class="navbar-nav flex-grow-1">
-                    <li>@Html.ActionLink("Home", "Index", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("About", "About", "Home", new { area = "" }, new { @class = "nav-link" })</li>
-                    <li>@Html.ActionLink("Contact", "Contact", "Home", new { area = "" }, new { @class = "nav-link" })</li>
+                    <li class="nav-item">@Html.ActionLink("Trang chủ", "Index", "Home", new { area = "" }, new { @class = "nav-link text-white" })</li>
+                    <li class="nav-item">@Html.ActionLink("Sách", "Index", "Books", new { area = "" }, new { @class = "nav-link text-white" })</li>
+                    <li class="nav-item">@Html.ActionLink("Giỏ hàng", "Index", "Cart", new { area = "" }, new { @class = "nav-link text-white" })</li>
+                    @if (Request.IsAuthenticated)
+                    {
+                        <li class="nav-item">@Html.ActionLink("Đơn hàng", "Index", "Orders", new { area = "" }, new { @class = "nav-link text-white" })</li>
+                    }
                 </ul>
                 <ul class="navbar-nav align-items-sm-center">
                     @if (Request.IsAuthenticated)
                     {
-                        <li class="nav-item"><span class="nav-link">Xin chào @User.Identity.Name</span></li>
+                        <li class="nav-item"><span class="nav-link text-white fw-bold">Xin chào, @User.Identity.Name</span></li>
                         <li class="nav-item">
                             @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { @class = "m-0" }))
                             {
                                 @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-link nav-link">Đăng xuất</button>
+                                <button type="submit" class="btn btn-outline-light btn-sm ms-2">Đăng xuất</button>
                             }
                         </li>
                     }
                     else
                     {
-                        <li>@Html.ActionLink("Đăng nhập", "Login", "Account", null, new { @class = "nav-link" })</li>
-                        <li>@Html.ActionLink("Đăng ký", "Register", "Account", null, new { @class = "nav-link" })</li>
+                        <li class="nav-item">@Html.ActionLink("Đăng nhập", "Login", "Account", null, new { @class = "nav-link text-white" })</li>
+                        <li class="nav-item">@Html.ActionLink("Đăng ký", "Register", "Account", null, new { @class = "nav-link text-white" })</li>
                     }
                 </ul>
             </div>
@@ -45,8 +49,8 @@
     <div class="container body-content">
         @RenderBody()
         <hr />
-        <footer>
-            <p>&copy; @DateTime.Now.Year - My ASP.NET Application</p>
+        <footer class="text-center text-muted py-3">
+            <p>&copy; @DateTime.Now.Year - Fahasa BookStore - Hệ thống Bán sách Trực tuyến</p>
         </footer>
     </div>
 
@@ -55,4 +59,3 @@
     @RenderSection("scripts", required: false)
 </body>
 </html>
-
