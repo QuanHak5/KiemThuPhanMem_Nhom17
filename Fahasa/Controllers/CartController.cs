@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web.Mvc;
@@ -8,192 +8,161 @@ namespace Fahasa.Controllers
 {
     public class CartController : Controller
     {
-        private FahasaContext db = new FahasaContext();
-        private const string CartSessionKey = "Fahasa_Cart";
+        private readonly FahasaContext db = new FahasaContext();
 
-        private bool WantsJson
-        {
-            get
-            {
-                return (Request.AcceptTypes ?? new string[0])
-                    .Any(x => x.IndexOf("application/json", StringComparison.OrdinalIgnoreCase) >= 0);
-            }
-        }
-
-        // Lấy giỏ hàng từ Session
         private List<CartItem> GetCart()
         {
-            var cart = Session[CartSessionKey] as List<CartItem>;
+            var cart = Session["Cart"] as List<CartItem>;
             if (cart == null)
             {
                 cart = new List<CartItem>();
-                Session[CartSessionKey] = cart;
+                Session["Cart"] = cart;
             }
             return cart;
         }
 
-        // GET: /Cart hoặc /Cart/Index (Xem giỏ hàng)
+        // GET: Cart
         public ActionResult Index()
         {
             var cart = GetCart();
 
-            if (WantsJson)
+            // Cập nhật giá và thông tin mới nhất từ database
+            decimal subtotal = 0;
+            foreach (var item in cart)
             {
-                return Json(new
+                var book = db.Books.Find(item.BookId);
+                if (book != null)
                 {
-                    success = true,
-                    totalItems = cart.Sum(x => x.Quantity),
-                    subTotal = cart.Sum(x => x.TotalPrice),
-                    data = cart
-                }, JsonRequestBehavior.AllowGet);
+                    item.Price = book.Price;
+                    item.Title = book.Title;
+                    item.Author = book.Author;
+                    item.CoverImageUrl = book.CoverImageUrl;
+                    subtotal += item.Price * item.Quantity;
+                }
             }
+
+            decimal shippingFee = (subtotal >= 300000m || subtotal == 0m) ? 0m : 30000m;
+            decimal totalAmount = subtotal + shippingFee;
+
+            ViewBag.Subtotal = subtotal;
+            ViewBag.ShippingFee = shippingFee;
+            ViewBag.TotalAmount = totalAmount;
 
             return View(cart);
         }
 
-        // GET: /Cart/GetCartData (API lấy số lượng và dữ liệu giỏ cho Header)
-        [HttpGet]
-        public ActionResult GetCartData()
-        {
-            var cart = GetCart();
-            return Json(new
-            {
-                success = true,
-                totalItems = cart.Sum(x => x.Quantity),
-                subTotal = cart.Sum(x => x.TotalPrice),
-                items = cart
-            }, JsonRequestBehavior.AllowGet);
-        }
-
-        // POST: /Cart/AddToCart (Thêm sách vào giỏ)
-        [HttpPost]
+        // POST/GET: Cart/AddToCart
         public ActionResult AddToCart(int bookId, int quantity = 1)
         {
-            if (quantity <= 0) quantity = 1;
-
             var book = db.Books.FirstOrDefault(b => b.BookId == bookId && b.IsActive);
             if (book == null)
             {
-                return Json(new { success = false, message = "Sách không tồn tại hoặc đã ngừng bán." });
+                TempData["Error"] = "Sách không tồn tại hoặc đã ngừng kinh doanh.";
+                return RedirectToAction("Index", "Books");
             }
 
             if (book.StockQuantity <= 0)
             {
-                return Json(new { success = false, message = "Sách này hiện đã hết hàng." });
+                TempData["Error"] = $"Sách '{book.Title}' hiện đã hết hàng.";
+                return RedirectToAction("Index", "Books");
             }
 
             var cart = GetCart();
-            var item = cart.FirstOrDefault(x => x.BookId == bookId);
+            var item = cart.FirstOrDefault(i => i.BookId == bookId);
 
-            int currentQtyInCart = item != null ? item.Quantity : 0;
-            if (currentQtyInCart + quantity > book.StockQuantity)
+            if (item != null)
             {
-                return Json(new
+                int newQty = item.Quantity + quantity;
+                if (newQty > book.StockQuantity)
                 {
-                    success = false,
-                    message = $"Số lượng sách trong kho chỉ còn {book.StockQuantity} cuốn."
-                });
+                    TempData["Warning"] = $"Số lượng yêu cầu vượt quá tồn kho. Đã điều chỉnh về tối đa {book.StockQuantity} cuốn.";
+                    item.Quantity = book.StockQuantity;
+                }
+                else if (newQty > 50)
+                {
+                    TempData["Warning"] = "Fahasa quy định giới hạn mua tối đa 50 cuốn/sách.";
+                    item.Quantity = 50;
+                }
+                else
+                {
+                    item.Quantity = newQty;
+                }
             }
-
-            if (item == null)
+            else
             {
+                int initialQty = Math.Min(quantity, book.StockQuantity);
+                if (initialQty > 50) initialQty = 50;
+
                 cart.Add(new CartItem
                 {
                     BookId = book.BookId,
                     Title = book.Title,
-                    Price = book.Price,
+                    Author = book.Author,
                     CoverImageUrl = book.CoverImageUrl,
-                    Quantity = quantity,
-                    StockQuantity = book.StockQuantity
+                    Price = book.Price,
+                    Quantity = initialQty
                 });
             }
-            else
-            {
-                item.Quantity += quantity;
-            }
 
-            Session[CartSessionKey] = cart;
-
-            return Json(new
-            {
-                success = true,
-                message = "Đã thêm sản phẩm vào giỏ hàng thành công.",
-                totalItems = cart.Sum(x => x.Quantity),
-                subTotal = cart.Sum(x => x.TotalPrice)
-            });
+            Session["Cart"] = cart;
+            TempData["Success"] = $"Đã thêm '{book.Title}' vào giỏ hàng.";
+            return RedirectToAction("Index");
         }
 
-        // POST: /Cart/UpdateQuantity (Cập nhật số lượng của 1 mục)
+        // POST: Cart/UpdateQuantity
         [HttpPost]
         public ActionResult UpdateQuantity(int bookId, int quantity)
         {
             var cart = GetCart();
-            var item = cart.FirstOrDefault(x => x.BookId == bookId);
-
-            if (item == null)
+            var item = cart.FirstOrDefault(i => i.BookId == bookId);
+            if (item != null)
             {
-                return Json(new { success = false, message = "Sản phẩm không có trong giỏ hàng." });
-            }
-
-            var book = db.Books.FirstOrDefault(b => b.BookId == bookId);
-            if (book != null && quantity > book.StockQuantity)
-            {
-                return Json(new
+                if (quantity <= 0)
                 {
-                    success = false,
-                    message = $"Chỉ còn tối đa {book.StockQuantity} sản phẩm trong kho.",
-                    maxStock = book.StockQuantity
-                });
+                    cart.Remove(item);
+                }
+                else
+                {
+                    var book = db.Books.Find(bookId);
+                    if (book != null && quantity > book.StockQuantity)
+                    {
+                        item.Quantity = book.StockQuantity;
+                        TempData["Warning"] = $"Tồn kho chỉ còn {book.StockQuantity} cuốn.";
+                    }
+                    else if (quantity > 50)
+                    {
+                        item.Quantity = 50;
+                        TempData["Warning"] = "Giới hạn mua tối đa 50 cuốn mỗi đầu sách.";
+                    }
+                    else
+                    {
+                        item.Quantity = quantity;
+                    }
+                }
+                Session["Cart"] = cart;
             }
-
-            if (quantity <= 0)
-            {
-                cart.Remove(item);
-            }
-            else
-            {
-                item.Quantity = quantity;
-            }
-
-            Session[CartSessionKey] = cart;
-
-            return Json(new
-            {
-                success = true,
-                itemTotal = item != null ? item.TotalPrice.ToString("N0") + " đ" : "0 đ",
-                subTotal = cart.Sum(x => x.TotalPrice).ToString("N0") + " đ",
-                totalItems = cart.Sum(x => x.Quantity)
-            });
+            return RedirectToAction("Index");
         }
 
-        // POST: /Cart/RemoveItem (Xóa 1 mục khỏi giỏ)
-        [HttpPost]
-        public ActionResult RemoveItem(int bookId)
+        // GET: Cart/Remove
+        public ActionResult Remove(int bookId)
         {
             var cart = GetCart();
-            var item = cart.FirstOrDefault(x => x.BookId == bookId);
-
+            var item = cart.FirstOrDefault(i => i.BookId == bookId);
             if (item != null)
             {
                 cart.Remove(item);
-                Session[CartSessionKey] = cart;
+                Session["Cart"] = cart;
+                TempData["Success"] = "Đã xóa sản phẩm khỏi giỏ hàng.";
             }
-
-            return Json(new
-            {
-                success = true,
-                message = "Đã xóa sản phẩm khỏi giỏ hàng.",
-                subTotal = cart.Sum(x => x.TotalPrice).ToString("N0") + " đ",
-                totalItems = cart.Sum(x => x.Quantity)
-            });
+            return RedirectToAction("Index");
         }
 
-        // POST: /Cart/ClearCart (Xóa toàn bộ giỏ)
-        [HttpPost]
-        public ActionResult ClearCart()
+        // GET: Cart/Clear
+        public ActionResult Clear()
         {
-            Session[CartSessionKey] = new List<CartItem>();
-            return Json(new { success = true, message = "Đã làm trống giỏ hàng." });
+            Session["Cart"] = null;
+            return RedirectToAction("Index");
         }
 
         protected override void Dispose(bool disposing)

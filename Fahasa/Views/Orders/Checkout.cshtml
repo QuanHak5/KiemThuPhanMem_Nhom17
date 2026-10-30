@@ -1,0 +1,293 @@
+@model Fahasa.Models.Order
+@{
+    ViewBag.Title = "Thanh toán & Đặt hàng";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var cartItems = ViewBag.CartItems as List<Fahasa.Models.CartItem> ?? new List<Fahasa.Models.CartItem>();
+}
+
+<style>
+    .fahasa-red {
+        color: #c92127;
+    }
+    .bg-fahasa-red {
+        background-color: #c92127;
+        color: #fff;
+    }
+    .checkout-card {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        background: #fff;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .checkout-card h4 {
+        color: #333;
+        font-weight: 700;
+        font-size: 18px;
+        border-bottom: 2px solid #f0f0f0;
+        padding-bottom: 12px;
+        margin-bottom: 20px;
+    }
+    .payment-option {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+        display: flex;
+        align-items: center;
+    }
+    .payment-option:hover {
+        border-color: #c92127;
+        background-color: #fffaf9;
+    }
+    .payment-option input[type="radio"] {
+        margin-right: 12px;
+        accent-color: #c92127;
+        transform: scale(1.2);
+    }
+    .btn-checkout {
+        background-color: #c92127;
+        color: #fff;
+        font-weight: bold;
+        font-size: 16px;
+        padding: 14px 20px;
+        border-radius: 6px;
+        width: 100%;
+        border: none;
+        transition: background-color 0.2s;
+    }
+    .btn-checkout:hover {
+        background-color: #a81a1f;
+        color: #fff;
+    }
+    .cart-summary-img {
+        width: 60px;
+        height: 80px;
+        object-fit: contain;
+        border: 1px solid #eee;
+        border-radius: 4px;
+        background: #fafafa;
+    }
+    .price-value {
+        color: #c92127;
+        font-weight: 700;
+    }
+    .badge-freeship {
+        background-color: #28a745;
+        color: white;
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
+</style>
+
+<div class="container my-4">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb" style="background: none; padding-left: 0;">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Cart")">Giỏ hàng</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Thanh toán</li>
+        </ol>
+    </nav>
+
+    <h2 class="mb-4" style="color: #c92127; font-weight: bold;">
+        <i class="glyphicon glyphicon-credit-card"></i> THANH TOÁN & ĐẶT HÀNG
+    </h2>
+
+    @if (ViewBag.StockWarning != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <strong>Cảnh báo tồn kho:</strong> @ViewBag.StockWarning
+        </div>
+    }
+
+    @if (!cartItems.Any())
+    {
+        <div class="checkout-card text-center py-5">
+            <h4 style="border: none; color: #777;">Giỏ hàng của bạn đang trống!</h4>
+            <p class="text-muted">Hãy chọn những cuốn sách yêu thích trước khi tiến hành thanh toán nhé.</p>
+            <a href="@Url.Action("Index", "Books")" class="btn btn-fahasa mt-3" style="display: inline-block; width: auto; padding: 10px 25px; background: #c92127; color: #fff;">
+                Khám phá sách ngay
+            </a>
+        </div>
+    }
+    else
+    {
+        using (Html.BeginForm("Checkout", "Orders", FormMethod.Post, new { id = "checkoutForm" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+            <div class="row">
+                <!-- Cột trái: Thông tin nhận hàng & Thanh toán -->
+                <div class="col-lg-7">
+                    <!-- 1. Địa chỉ giao hàng -->
+                    <div class="checkout-card">
+                        <h4>1. THÔNG TIN GIAO HÀNG</h4>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.RecipientName, new { @class = "form-label fw-bold" })
+                            <span class="text-danger">*</span>
+                            @Html.TextBoxFor(m => m.RecipientName, new { @class = "form-control", placeholder = "Nhập họ và tên người nhận" })
+                            @Html.ValidationMessageFor(m => m.RecipientName, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.RecipientPhone, new { @class = "form-label fw-bold" })
+                            <span class="text-danger">*</span>
+                            @Html.TextBoxFor(m => m.RecipientPhone, new { @class = "form-control", placeholder = "Ví dụ: 0912345678 (10 số)" })
+                            @Html.ValidationMessageFor(m => m.RecipientPhone, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.ShippingAddress, new { @class = "form-label fw-bold" })
+                            <span class="text-danger">*</span>
+                            @Html.TextAreaFor(m => m.ShippingAddress, new { @class = "form-control", rows = "3", placeholder = "Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành phố" })
+                            @Html.ValidationMessageFor(m => m.ShippingAddress, "", new { @class = "text-danger small" })
+                        </div>
+
+                        <div class="mb-3">
+                            @Html.LabelFor(m => m.Note, new { @class = "form-label" })
+                            @Html.TextAreaFor(m => m.Note, new { @class = "form-control", rows = "2", placeholder = "Ghi chú giao hàng (ví dụ: giao giờ hành chính, gọi trước khi giao...)" })
+                            @Html.ValidationMessageFor(m => m.Note, "", new { @class = "text-danger small" })
+                        </div>
+                    </div>
+
+                    <!-- 2. Phương thức thanh toán -->
+                    <div class="checkout-card">
+                        <h4>2. PHƯƠNG THỨC THANH TOÁN</h4>
+
+                        <label class="payment-option">
+                            @Html.RadioButtonFor(m => m.PaymentMethod, "COD", new { id = "paymentCOD", @checked = "checked" })
+                            <div>
+                                <strong>Thanh toán tiền mặt khi nhận hàng (COD)</strong>
+                                <div class="text-muted small">Thanh toán trực tiếp cho nhân viên giao hàng khi nhận sách.</div>
+                            </div>
+                        </label>
+
+                        <label class="payment-option">
+                            @Html.RadioButtonFor(m => m.PaymentMethod, "BankTransfer", new { id = "paymentBank" })
+                            <div>
+                                <strong>Chuyển khoản ngân hàng (VietQR / Internet Banking)</strong>
+                                <div class="text-muted small">Quét mã QR chuyển khoản nhanh, nội dung mã đơn hàng.</div>
+                            </div>
+                        </label>
+
+                        <label class="payment-option">
+                            @Html.RadioButtonFor(m => m.PaymentMethod, "Online", new { id = "paymentOnline" })
+                            <div>
+                                <strong>Thanh toán trực tuyến (Thẻ ATM nội địa / Thẻ quốc tế Visa/Master)</strong>
+                                <div class="text-muted small">Xác nhận thanh toán tức thời qua cổng thanh toán an toàn.</div>
+                            </div>
+                        </label>
+
+                        @Html.ValidationMessageFor(m => m.PaymentMethod, "", new { @class = "text-danger small" })
+                    </div>
+                </div>
+
+                <!-- Cột phải: Tóm tắt đơn hàng & Tổng thanh toán -->
+                <div class="col-lg-5">
+                    <div class="checkout-card">
+                        <h4>ĐƠN HÀNG CỦA BẠN (@cartItems.Sum(i => i.Quantity) sản phẩm)</h4>
+
+                        <!-- Danh sách sản phẩm tóm tắt -->
+                        <div class="cart-items-preview mb-3" style="max-height: 320px; overflow-y: auto;">
+                            @foreach (var item in cartItems)
+                            {
+                                <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                                    <img src="@item.CoverImageUrl" alt="@item.Title" class="cart-summary-img me-3" onerror="this.src='https://via.placeholder.com/60x80?text=No+Cover';" />
+                                    <div class="flex-grow-1 ms-2">
+                                        <div class="fw-bold text-truncate" style="max-width: 200px;" title="@item.Title">@item.Title</div>
+                                        <div class="text-muted small">Số lượng: <strong>@item.Quantity</strong> x @item.Price.ToString("N0") đ</div>
+                                    </div>
+                                    <div class="text-end fw-bold fahasa-red ms-2">
+                                        @((item.Price * item.Quantity).ToString("N0")) đ
+                                    </div>
+                                </div>
+                            }
+                        </div>
+
+                        <!-- Bảng chi phí -->
+                        <div class="border-top pt-3">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-muted">Tạm tính (tiền hàng):</span>
+                                <span class="fw-bold">@Model.Subtotal.ToString("N0") đ</span>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-muted">Phí vận chuyển:</span>
+                                <span>
+                                    @if (Model.ShippingFee == 0)
+                                    {
+                                        <span class="badge-freeship">Miễn phí</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="fw-bold">@Model.ShippingFee.ToString("N0") đ</span>
+                                    }
+                                </span>
+                            </div>
+
+                            @if (Model.Subtotal < 300000m)
+                            {
+                                <div class="small text-muted mb-2 fst-italic">
+                                    <i class="glyphicon glyphicon-info-sign"></i> Mua thêm <strong>@((300000m - Model.Subtotal).ToString("N0")) đ</strong> để được <strong>MIỄN PHÍ VẬN CHUYỂN</strong> toàn quốc!
+                                </div>
+                            }
+
+                            @if (Model.DiscountAmount > 0)
+                            {
+                                <div class="d-flex justify-content-between mb-2 text-success">
+                                    <span>Giảm giá:</span>
+                                    <span class="fw-bold">-@Model.DiscountAmount.ToString("N0") đ</span>
+                                </div>
+                            }
+
+                            <hr />
+
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <span class="fs-5 fw-bold">Tổng thanh toán:</span>
+                                <span class="fs-4 price-value">@Model.TotalAmount.ToString("N0") đ</span>
+                            </div>
+
+                            <button type="submit" class="btn btn-checkout">
+                                <i class="glyphicon glyphicon-ok-sign"></i> XÁC NHẬN ĐẶT HÀNG
+                            </button>
+
+                            <div class="text-center mt-3">
+                                <a href="@Url.Action("Index", "Cart")" class="text-decoration-none text-muted small">
+                                    <i class="glyphicon glyphicon-arrow-left"></i> Quay lại giỏ hàng
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cam kết dịch vụ Fahasa -->
+                    <div class="p-3 bg-light rounded border text-muted small">
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="text-success me-2">&#10004;</span>
+                            <span>100% Sách chính hãng, xuất xứ rõ ràng</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <span class="text-success me-2">&#10004;</span>
+                            <span>Đóng gói cẩn thận, bọc màng co bảo vệ sách</span>
+                        </div>
+                        <div class="d-flex align-items-center">
+                            <span class="text-success me-2">&#10004;</span>
+                            <span>Đổi trả miễn phí trong vòng 7 ngày</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@section Scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+}
+
