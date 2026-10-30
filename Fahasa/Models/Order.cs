@@ -19,7 +19,7 @@ namespace Fahasa.Models
 
         [Required(ErrorMessage = "Vui lòng nhập số điện thoại.")]
         [StringLength(20)]
-        public string PhoneNumber { get; set; }
+        public string PhoneNumber { get; set; }  
 
         [Required(ErrorMessage = "Vui lòng nhập địa chỉ nhận hàng.")]
         [StringLength(300)]
