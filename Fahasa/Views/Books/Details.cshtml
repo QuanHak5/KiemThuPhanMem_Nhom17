@@ -1,83 +1,503 @@
-@model Fahasa.Models.Book
+﻿@model Fahasa.Models.Book
+
 @{
     ViewBag.Title = Model.Title;
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var relatedBooks = ViewBag.RelatedBooks as List<Fahasa.Models.Book> ?? new List<Fahasa.Models.Book>();
+    decimal originalPrice = Model.Price * 1.25m; // Giả lập mức giá niêm yết (cao hơn 25%)
 }
 
-<div class="container my-4">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb bg-light p-2 rounded">
-            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
-            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Books")">Sách</a></li>
-            @if (Model.Category != null)
-            {
-                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Books", new { categoryId = Model.CategoryId })">@Model.Category.CategoryName</a></li>
-            }
-            <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
-        </ol>
-    </nav>
+@section styles {
+    <style>
+        /* Breadcrumb */
+        .breadcrumb-fahasa {
+            background: transparent;
+            padding: 10px 0;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
 
-    <div class="card p-4 shadow-sm">
-        <div class="row">
-            <div class="col-md-4 text-center">
-                <img src="@Model.CoverImageUrl" alt="@Model.Title" class="img-fluid rounded border p-2"
-                     style="max-height: 420px; object-fit: contain;"
-                     onerror="this.src='https://via.placeholder.com/300x420?text=No+Cover';" />
+        .breadcrumb-fahasa a {
+            color: #666;
+        }
+
+        .breadcrumb-fahasa a:hover {
+            color: var(--fahasa-red);
+        }
+
+        .breadcrumb-fahasa .active {
+            color: #333;
+            font-weight: 600;
+        }
+
+        /* Khung chính sản phẩm */
+        .product-detail-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+
+        /* Khung ảnh bên trái */
+        .detail-img-box {
+            border: 1px solid #ebebeb;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+        }
+
+        .detail-img-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .policy-box {
+            margin-top: 15px;
+            border: 1px dashed #e0e0e0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            background: #fafafa;
+            font-size: 13px;
+        }
+
+        .policy-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+            color: #444;
+        }
+
+        .policy-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .policy-item i {
+            color: var(--fahasa-red);
+            font-size: 15px;
+        }
+
+        /* Thông tin bên phải */
+        .product-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #333;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .meta-info-row {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .meta-info-row strong {
+            color: #333;
+        }
+
+        /* Khung giá Fahasa */
+        .price-section {
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
+        }
+
+        .detail-final-price {
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--fahasa-red);
+        }
+
+        .detail-old-price {
+            font-size: 16px;
+            color: #888;
+            text-decoration: line-through;
+        }
+
+        .detail-discount-tag {
+            background: var(--fahasa-red);
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        /* Bộ chọn số lượng */
+        .quantity-control {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .quantity-control button {
+            border: none;
+            background: #f7f7f7;
+            width: 36px;
+            height: 36px;
+            font-size: 16px;
+            color: #555;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .quantity-control button:hover {
+            background: #e8e8e8;
+        }
+
+        .quantity-control input {
+            width: 50px;
+            height: 36px;
+            border: none;
+            border-left: 1px solid #ccc;
+            border-right: 1px solid #ccc;
+            text-align: center;
+            font-weight: bold;
+            outline: none;
+        }
+
+        /* Nút Mua sắm phong cách Fahasa */
+        .btn-add-cart {
+            border: 2px solid var(--fahasa-red);
+            color: var(--fahasa-red);
+            background: #fff;
+            font-weight: 700;
+            padding: 12px 28px;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-add-cart:hover {
+            background: #fff0f0;
+            color: var(--fahasa-red);
+        }
+
+        .btn-buy-now {
+            background: var(--fahasa-red);
+            color: #fff;
+            border: 2px solid var(--fahasa-red);
+            font-weight: 700;
+            padding: 12px 36px;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: all 0.2s;
+        }
+
+        .btn-buy-now:hover {
+            background: var(--fahasa-red-dark);
+            color: #fff;
+        }
+
+        /* Bảng thông tin chi tiết */
+        .spec-table {
+            width: 100%;
+            margin-bottom: 0;
+            font-size: 14px;
+        }
+
+        .spec-table th {
+            width: 25%;
+            color: #777;
+            font-weight: 500;
+            padding: 10px 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .spec-table td {
+            color: #333;
+            padding: 10px 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        /* Khối sách cùng thể loại (5 cột) */
+        .grid-5-books {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        @media (max-width: 992px) {
+            .grid-5-books { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 576px) {
+            .grid-5-books { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .related-card {
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: 0.2s;
+        }
+
+        .related-card:hover {
+            border-color: var(--fahasa-red);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transform: translateY(-3px);
+        }
+
+        .related-img {
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            overflow: hidden;
+        }
+
+        .related-img img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .related-title {
+            font-size: 12px;
+            line-height: 1.4;
+            height: 34px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            margin-bottom: 6px;
+        }
+    </style>
+}
+
+<!-- Breadcrumbs điều hướng -->
+<nav class="breadcrumb-fahasa">
+    <a href="@Url.Action("Index", "Books")">Trang chủ</a> &gt;
+    @if (Model.Category != null)
+    {
+    <a href="@Url.Action("Index", "Books", new { categoryId = Model.CategoryId })">@Model.Category.CategoryName</a>  <span>&gt;</span>
+    }
+    <span class="active">@Model.Title</span>
+</nav>
+
+<!-- Khối Chi Tiết Sản Phẩm -->
+<div class="product-detail-card">
+    <div class="row">
+        <!-- Cột trái: Ảnh sản phẩm -->
+        <div class="col-md-5 col-lg-4 mb-4 mb-md-0">
+            <div class="detail-img-box">
+                <img src="@Model.CoverImageUrl" alt="@Model.Title" onerror="this.src='https://cdn0.fahasa.com/media/wysiwyg/default/book-placeholder.jpg';" />
             </div>
-
-            <div class="col-md-8">
-                <h2 class="fw-bold" style="color: #333;">@Model.Title</h2>
-                <div class="text-muted mb-2">Tác giả: <strong>@Model.Author</strong></div>
-                @if (Model.Category != null)
-                {
-                    <div class="text-muted mb-3">Thể loại: <span class="badge bg-secondary">@Model.Category.CategoryName</span></div>
-                }
-
-                <div class="p-3 my-3 rounded" style="background-color: #fafafa; border-left: 4px solid #c92127;">
-                    <div class="text-muted small">Giá bán:</div>
-                    <div class="fs-2 fw-bold" style="color: #c92127;">@Model.Price.ToString("N0") đ</div>
+            <div class="policy-box">
+                <div class="policy-item">
+                    <i class="fa-solid fa-truck-fast"></i>
+                    <span>Thời gian giao hàng: Giao nhanh 1 - 3 ngày</span>
                 </div>
+                <div class="policy-item">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    <span>Chính sách đổi trả: Đổi trả miễn phí trong 30 ngày</span>
+                </div>
+                <div class="policy-item">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    <span>Bảo đảm: 100% hàng chính hãng, đóng gói kỹ</span>
+                </div>
+            </div>
+        </div>
 
-                <div class="mb-3">
-                    <strong>Tình trạng:</strong>
+        <!-- Cột phải: Thông tin đặt hàng -->
+        <div class="col-md-7 col-lg-8">
+            <h1 class="product-title">@Model.Title</h1>
+
+            <div class="meta-info-row">
+                <div>Tác giả: <strong>@(string.IsNullOrEmpty(Model.Author) ? "Đang cập nhật" : Model.Author)</strong></div>
+                <div>Thể loại: <strong>@(Model.Category != null ? Model.Category.CategoryName : "Khác")</strong></div>
+                <div>
+                    Tình trạng:
                     @if (Model.StockQuantity > 0)
                     {
-                        <span class="badge bg-success">Còn hàng (@Model.StockQuantity cuốn trong kho)</span>
+                    <span class="text-success fw-bold"><i class="fa-solid fa-check-circle me-1"></i>Còn hàng (@Model.StockQuantity cuốn)</span>
                     }
                     else
                     {
-                        <span class="badge bg-danger">Tạm hết hàng</span>
+                    <span class="text-danger fw-bold"><i class="fa-solid fa-circle-xmark me-1"></i>Hết hàng tạm thời</span>
                     }
                 </div>
+            </div>
 
+            <!-- Giá bán -->
+            <div class="price-section">
+                <span class="detail-final-price">@Model.Price.ToString("N0") đ</span>
+                <span class="detail-old-price">@originalPrice.ToString("N0") đ</span>
+                <span class="detail-discount-tag">-20%</span>
+            </div>
+
+            <!-- Bộ chọn số lượng -->
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span style="font-size: 14px; font-weight: 600; color: #555;">Số lượng:</span>
+                <div class="quantity-control">
+                    <button type="button" onclick="changeQty(-1)"><i class="fa-solid fa-minus"></i></button>
+                    <input type="number" id="txtQuantity" value="1" min="1" max="@Model.StockQuantity" readonly />
+                    <button type="button" onclick="changeQty(1)"><i class="fa-solid fa-plus"></i></button>
+                </div>
+            </div>
+
+            <!-- Nút mua hàng / thêm vào giỏ -->
+            <div class="d-flex flex-wrap gap-3">
                 @if (Model.StockQuantity > 0)
                 {
-                    using (Html.BeginForm("AddToCart", "Cart", FormMethod.Post, new { @class = "my-4" }))
-                    {
-                        <input type="hidden" name="bookId" value="@Model.BookId" />
-                        <div class="d-flex align-items-center mb-3">
-                            <label class="me-3 fw-bold">Số lượng:</label>
-                            <input type="number" name="quantity" value="1" min="1" max="@Math.Min(Model.StockQuantity, 50)" class="form-control" style="width: 80px;" />
-                        </div>
-
-                        <div class="d-flex flex-wrap gap-2">
-                            <button type="submit" class="btn btn-outline-danger btn-lg me-2" style="border-color: #c92127; color: #c92127;">
-                                <i class="glyphicon glyphicon-shopping-cart"></i> Thêm vào giỏ hàng
-                            </button>
-
-                            <a href="@Url.Action("Checkout", "Orders", new { bookId = Model.BookId, quantity = 1 })" class="btn btn-danger btn-lg" style="background-color: #c92127;">
-                                Mua ngay
-                            </a>
-                        </div>
-                    }
+                <button type="button" class="btn-add-cart" onclick="addToCart(@Model.BookId)">
+                    <i class="fa-solid fa-cart-plus"></i> Thêm vào giỏ hàng
+                </button>
+                <button type="button" class="btn-buy-now" onclick="buyNow(@Model.BookId)">
+                    Mua ngay
+                </button>
                 }
-
-                <div class="border-top pt-3 mt-4 text-muted small">
-                    <div>&#10004; Giao hàng toàn quốc từ 1 - 3 ngày làm việc</div>
-                    <div>&#10004; Miễn phí vận chuyển cho đơn hàng từ 300.000đ</div>
-                    <div>&#10004; Đổi trả dễ dàng trong vòng 7 ngày</div>
-                </div>
+                else
+                {
+                <button type="button" class="btn btn-secondary disabled py-2 px-4" disabled>
+                    Tạm hết hàng
+                </button>
+                }
             </div>
         </div>
     </div>
 </div>
+
+<!-- Khối Thông Tin Chi Tiết -->
+<div class="product-detail-card">
+    <h3 style="font-size: 17px; font-weight: 700; color: #333; margin-bottom: 16px; border-bottom: 2px solid var(--fahasa-red); display: inline-block; padding-bottom: 6px;">
+        Thông tin sản phẩm
+    </h3>
+
+    <table class="spec-table">
+        <tbody>
+            <tr>
+                <th>Mã hàng</th>
+                <td>FHS-@Model.BookId.ToString("D6")</td>
+            </tr>
+            <tr>
+                <th>Tên Nhà Cung Cấp</th>
+                <td>Công ty Cổ phần Phát hành Sách TP. HCM - FAHASA</td>
+            </tr>
+            <tr>
+                <th>Tác giả</th>
+                <td>@(string.IsNullOrEmpty(Model.Author) ? "Đang cập nhật" : Model.Author)</td>
+            </tr>
+            <tr>
+                <th>Thể loại</th>
+                <td>@(Model.Category != null ? Model.Category.CategoryName : "Khác")</td>
+            </tr>
+            <tr>
+                <th>Số lượng còn</th>
+                <td>@Model.StockQuantity bản ghi trong kho</td>
+            </tr>
+            <tr>
+                <th>Ngày nhập kho</th>
+                <td>@Model.CreatedAt.ToString("dd/MM/yyyy")</td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Khối Sách Cùng Thể Loại Đề Xuất (5 cột) -->
+@if (relatedBooks.Any())
+{
+<div class="product-detail-card">
+    <h3 style="font-size: 17px; font-weight: 700; color: var(--fahasa-red); margin-bottom: 16px;">
+        <i class="fa-solid fa-bookmark me-2"></i>Sản phẩm cùng danh mục
+    </h3>
+
+    <div class="grid-5-books">
+        @foreach (var rb in relatedBooks)
+            {
+        <div class="related-card">
+            <div class="related-img">
+                <a href="@Url.Action("Details", "Books", new { id = rb.BookId })">
+                    <img src="@rb.CoverImageUrl" alt="@rb.Title" onerror="this.src='https://cdn0.fahasa.com/media/wysiwyg/default/book-placeholder.jpg';" />
+                </a>
+            </div>
+            <div class="related-title">
+                <a href="@Url.Action("Details", "Books", new { id = rb.BookId })" class="text-dark">@rb.Title</a>
+            </div>
+            <div>
+                <div class="fw-bold text-danger" style="font-size: 14px;">@rb.Price.ToString("N0") đ</div>
+            </div>
+        </div>
+            }
+    </div>
+</div>
+}
+
+@section scripts {
+    <script>
+        function changeQty(delta) {
+            var input = document.getElementById('txtQuantity');
+            var maxStock = @Model.StockQuantity;
+            var current = parseInt(input.value) || 1;
+            var next = current + delta;
+
+            if (next >= 1 && next <= maxStock) {
+                input.value = next;
+            }
+        }
+
+        // Gửi request POST tới F04 AddToCart API
+        function addToCart(bookId) {
+            var qty = parseInt(document.getElementById('txtQuantity').value) || 1;
+
+            fetch('@Url.Action("AddToCart", "Cart")', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'bookId=' + bookId + '&quantity=' + qty
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert(data.message);
+                } else {
+                    alert(data.message);
+                }
+            })
+            .catch(() => alert('Không thể kết nối đến máy chủ.'));
+        }
+
+        // Mua ngay: Thêm vào giỏ hàng rồi chuyển hướng đến trang giỏ hàng
+        function buyNow(bookId) {
+            var qty = parseInt(document.getElementById('txtQuantity').value) || 1;
+
+            fetch('@Url.Action("AddToCart", "Cart")', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'bookId=' + bookId + '&quantity=' + qty
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = '@Url.Action("Index", "Cart")';
+                } else {
+                    alert(data.message);
+                }
+            });
+        }
+    </script>
+}

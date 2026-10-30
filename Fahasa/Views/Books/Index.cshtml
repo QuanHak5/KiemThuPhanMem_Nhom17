@@ -2,162 +2,413 @@
 @using PagedList.Mvc;
 
 @{
-    ViewBag.Title = "Danh mục sách";
+    ViewBag.Title = "Xu Hướng Mua Sắm";
     Layout = "~/Views/Shared/_Layout.cshtml";
+    var categories = ViewBag.Categories as List<Fahasa.Models.Category> ?? new List<Fahasa.Models.Category>();
 }
 
-<style>
-    /* Làm đẹp thanh tìm kiếm */
-    .search-box {
-        background: #fdfdfd;
-        padding: 20px;
-        border-radius: 8px;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-        border: 1px solid #eee;
-        margin-bottom: 30px;
-    }
-
-    /* Hiệu ứng nổi cho thẻ sách */
-    .row-flex {
-        display: flex;
-        flex-wrap: wrap;
-    }
-
-    .book-card {
-        border: 1px solid #e0e0e0;
-        border-radius: 8px;
-        padding: 15px;
-        background: #fff;
-        transition: all 0.3s ease;
-        height: 100%; /* Ép các ô cao bằng nhau */
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-    }
-
-        .book-card:hover {
-            box-shadow: 0 10px 20px rgba(0,0,0,0.12);
-            transform: translateY(-5px);
-            border-color: #c92127; /* Viền đỏ khi di chuột */
+@section styles {
+    <style>
+        .white-box {
+            background: #fff;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.04);
         }
 
-    /* Xử lý hình ảnh không bị méo */
-    .book-img-wrapper {
-        height: 220px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 15px;
-        overflow: hidden;
-    }
+        /* Danh mục sản phẩm (Ảnh 2) */
+        .section-header-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-    .book-img {
-        max-height: 100%;
-        max-width: 100%;
-        object-fit: contain;
-    }
+        .category-scroll-list {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
 
-    /* Xử lý chữ quá dài */
-    .book-title {
-        font-size: 15px;
-        font-weight: bold;
-        color: #333;
-        margin-bottom: 5px;
-        height: 42px; /* Cố định chiều cao cho 2 dòng chữ */
-        overflow: hidden;
-        display: -webkit-box;
-        -webkit-line-clamp: 2; /* Cắt chữ ở dòng thứ 2 có dấu ... */
-        -webkit-box-orient: vertical;
-    }
+        .category-scroll-list::-webkit-scrollbar {
+            height: 5px;
+        }
 
-    .book-author {
-        color: #777;
-        font-size: 13px;
-        margin-bottom: 10px;
-    }
+        .category-scroll-list::-webkit-scrollbar-thumb {
+            background: #e0e0e0;
+            border-radius: 4px;
+        }
 
-    .book-price {
-        color: #c92127;
-        font-size: 18px;
-        font-weight: bold;
-        margin-bottom: 15px;
-    }
+        .category-card-item {
+            flex: 0 0 85px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            color: #333;
+        }
 
-    /* Nút bấm phong cách Fahasa */
-    .btn-fahasa {
-        background-color: #fff;
-        color: #c92127;
-        border: 1px solid #c92127;
-        border-radius: 4px;
-        transition: all 0.2s;
-        width: 100%;
-        font-weight: 500;
-    }
+        .category-card-item:hover .cat-icon-box {
+            border-color: var(--fahasa-red);
+            transform: scale(1.05);
+        }
 
-        .btn-fahasa:hover {
-            background-color: #c92127;
+        .cat-icon-box {
+            width: 62px;
+            height: 62px;
+            background: #fafafa;
+            border: 1px solid #ebebeb;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+            font-size: 22px;
+            color: var(--fahasa-red);
+            transition: all 0.2s;
+        }
+
+        .cat-label {
+            font-size: 12px;
+            line-height: 1.3;
+            height: 32px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+        }
+
+        /* Tabs & Tiêu đề xu hướng */
+        .trend-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            margin-bottom: 14px;
+        }
+
+        .trend-badge-icon {
+            background-color: #ffe6e6;
+            color: var(--fahasa-red);
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+
+        .trend-title-text {
+            font-size: 17px;
+            font-weight: 800;
+            color: var(--fahasa-red);
+            text-transform: uppercase;
+            margin: 0;
+        }
+
+        .trend-tab-list {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .tab-pill {
+            border: none;
+            background: #f4f4f4;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            cursor: pointer;
+        }
+
+        .tab-pill.active {
+            background: var(--fahasa-red);
             color: #fff;
         }
-</style>
 
-<h2 class="my-4" style="color: #c92127; font-weight: bold; border-bottom: 2px solid #c92127; padding-bottom: 10px; margin-bottom: 20px;">
-    Cửa hàng sách trực tuyến Fahasa
-</h2>
+        /* Lưới 5 cột sản phẩm */
+        .grid-5-books {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
 
-<!-- Thanh tìm kiếm -->
-@using (Html.BeginForm("Index", "Books", FormMethod.Get, new { @class = "search-box" }))
-{
-    <div class="row">
-        <div class="col-md-5" style="margin-bottom: 10px;">
-            @Html.TextBox("searchString", ViewBag.CurrentSearch as string, new { @class = "form-control", placeholder = "Tìm tên sách, tác giả...", style = "max-width:100%;" })
-        </div>
-        <div class="col-md-4" style="margin-bottom: 10px;">
-            @Html.DropDownList("categoryId", (SelectList)ViewBag.Categories, "-- Tất cả thể loại --", new { @class = "form-control", style = "max-width:100%;" })
-        </div>
-        <div class="col-md-3">
-            <button type="submit" class="btn" style="background-color: #c92127; color: white; width: 100%; font-weight: bold;">
-                <i class="glyphicon glyphicon-search"></i> Tìm kiếm
-            </button>
-        </div>
-    </div>
+        @media (max-width: 1200px) {
+            .grid-5-books { grid-template-columns: repeat(4, 1fr); }
+        }
+        @media (max-width: 992px) {
+            .grid-5-books { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 576px) {
+            .grid-5-books { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        .book-product-card {
+            background: #fff;
+            border: 1px solid #f0f0f0;
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            transition: all 0.25s ease;
+        }
+
+        .book-product-card:hover {
+            box-shadow: 0 4px 18px rgba(0,0,0,0.1);
+            border-color: var(--fahasa-red);
+            transform: translateY(-3px);
+        }
+
+        .tag-status {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: #00bcd4;
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 4px;
+            z-index: 1;
+        }
+
+        .book-thumb-box {
+            width: 100%;
+            height: 190px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            overflow: hidden;
+        }
+
+        .book-thumb-box img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .book-name-title {
+            font-size: 13px;
+            line-height: 1.4;
+            height: 36px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            color: #333;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .book-pricing {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .final-price {
+            color: var(--fahasa-red);
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        .percent-discount {
+            background: var(--fahasa-red);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 1px 4px;
+            border-radius: 3px;
+        }
+
+        .original-price {
+            color: #999;
+            font-size: 12px;
+            text-decoration: line-through;
+            margin-bottom: 8px;
+        }
+
+        /* Thanh tiến trình Đã bán */
+        .sold-meter-box {
+            position: relative;
+            background: #ffd6d9;
+            height: 16px;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .sold-bar-fill {
+            background: var(--fahasa-red);
+            height: 100%;
+            border-radius: 8px;
+        }
+
+        .sold-bar-label {
+            position: absolute;
+            inset: 0;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 700;
+            color: #fff;
+            line-height: 16px;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+        }
+
+        /* Phân trang PagedList */
+        .pagination-bar {
+            display: flex;
+            justify-content: center;
+            margin-top: 25px;
+        }
+
+        .pagination-bar .pagination {
+            display: flex;
+            list-style: none;
+            padding: 0;
+            gap: 6px;
+        }
+
+        .pagination-bar .pagination li a,
+        .pagination-bar .pagination li span {
+            display: inline-block;
+            padding: 6px 12px;
+            border: 1px solid #ddd;
+            color: #333;
+            background: #fff;
+            border-radius: 4px;
+        }
+
+        .pagination-bar .pagination li.active span {
+            background: var(--fahasa-red);
+            color: #fff;
+            border-color: var(--fahasa-red);
+        }
+    </style>
 }
 
-<!-- Danh sách sản phẩm -->
-<div class="row row-flex">
-    @if (Model.Count > 0)
-    {
-        foreach (var item in Model)
+<!-- 1. KHỐI DANH MỤC SẢN PHẨM (THEO ẢNH 2) -->
+<div class="white-box">
+    <div class="section-header-title">
+        <i class="fa-solid fa-table-cells-large text-danger"></i>
+        <span>Danh mục sản phẩm</span>
+    </div>
+    <div class="category-scroll-list">
+        <a href="@Url.Action("Index", "Books")" class="category-card-item">
+            <div class="cat-icon-box">
+                <i class="fa-solid fa-layer-group"></i>
+            </div>
+            <span class="cat-label">Tất cả sách</span>
+        </a>
+        @foreach (var c in categories)
         {
-            <div class="col-md-3 col-sm-6" style="margin-bottom: 30px;">
-                <div class="book-card text-center">
-                    <div class="book-img-wrapper">
-                        <!-- Thêm ảnh giả dự phòng nếu DB không có ảnh thật -->
-                        <img src="@item.CoverImageUrl" alt="@item.Title" class="book-img" onerror="this.src='https://via.placeholder.com/200x280?text=No+Cover';" />
-                    </div>
-                    <div>
-                        <div class="book-title" title="@item.Title">@item.Title</div>
-                        <div class="book-author">@item.Author</div>
-                        <div class="book-price">@item.Price.ToString("N0") đ</div>
-                    </div>
-                    <div style="margin-top: auto;">
-                        <a href="@Url.Action("Details", "Books", new { id = item.BookId })" class="btn btn-fahasa">Xem chi tiết</a>
-                    </div>
+        <a href="@Url.Action("Index", "Books", new { categoryId = c.CategoryId })" class="category-card-item">
+            <div class="cat-icon-box">
+                <i class="fa-solid fa-book"></i>
+            </div>
+            <span class="cat-label" title="@c.CategoryName">@c.CategoryName</span>
+        </a>
+        }
+    </div>
+</div>
+
+<!-- 2. KHỐI XU HƯỚNG MUA SẮM (THEO ẢNH 2) -->
+<div class="white-box">
+    <div class="trend-head">
+        <span class="trend-badge-icon">
+            <i class="fa-solid fa-arrow-trend-up"></i>
+        </span>
+        <h2 class="trend-title-text">Xu Hướng Mua Sắm</h2>
+    </div>
+
+    <!-- Tabs chuyển đổi -->
+    <div class="trend-tab-list">
+        <button class="tab-pill active">Xu Hướng Theo Ngày</button>
+        <button class="tab-pill">Sách HOT - Giảm Sốc</button>
+        <button class="tab-pill">Bestseller Ngoại Văn</button>
+    </div>
+
+    <!-- Lưới 5 sản phẩm/hàng -->
+    @if (Model != null && Model.Any())
+    {
+    <div class="grid-5-books">
+        @foreach (var item in Model)
+            {
+                decimal fakeOriginalPrice = item.Price * 1.25m;
+
+        <div class="book-product-card">
+            @if (item.StockQuantity <= 0)
+                    {
+            <span class="tag-status" style="background:#888;">Hết hàng</span>
+                    }
+                    else if (item.StockQuantity < 5)
+                    {
+            <span class="tag-status" style="background:#ff9800;">Sắp hết hàng</span>
+                    }
+                    else
+                    {
+            <span class="tag-status">Bán chạy</span>
+                    }
+
+            <div class="book-thumb-box">
+                <a href="@Url.Action("Details", "Books", new { id = item.BookId })">
+                    <img src="@item.CoverImageUrl" alt="@item.Title" onerror="this.src='https://cdn0.fahasa.com/media/wysiwyg/default/book-placeholder.jpg';" />
+                </a>
+            </div>
+
+            <div class="book-name-title">
+                <a href="@Url.Action("Details", "Books", new { id = item.BookId })" title="@item.Title">
+                    @item.Title
+                </a>
+            </div>
+
+            <div>
+                <div class="book-pricing">
+                    <span class="final-price">@item.Price.ToString("N0") đ</span>
+                    <span class="percent-discount">-20%</span>
+                </div>
+                <div class="original-price">@fakeOriginalPrice.ToString("N0") đ</div>
+            </div>
+
+            <!-- Thanh Đã Bán -->
+            <div class="sold-meter-box">
+                <div class="sold-bar-fill" style="width: @(Math.Min(item.StockQuantity * 8 + 20, 100))%;"></div>
+                <div class="sold-bar-label">
+                    @(item.StockQuantity > 0 ? $"Đã bán {item.BookId * 4 + 10}" : "Hết hàng")
                 </div>
             </div>
+        </div>
+            }
+    </div>
+
+        if (Model.PageCount > 1)
+        {
+    <div class="pagination-bar">
+        @Html.PagedListPager(Model, page => Url.Action("Index", new {
+            page,
+            searchString = ViewBag.CurrentSearch,
+            categoryId = ViewBag.CurrentCategory
+        }))
+    </div>
         }
     }
     else
     {
-        <div class="col-md-12 text-center" style="padding: 50px 0;">
-            <h4 style="color: #777;">Không tìm thấy cuốn sách nào phù hợp với bộ lọc.</h4>
-        </div>
+    <div class="text-center py-5 text-muted">
+        <i class="fa-regular fa-folder-open fa-3x mb-3 text-secondary"></i>
+        <p>Không tìm thấy sản phẩm nào phù hợp.</p>
+    </div>
     }
 </div>
-
-<!-- Phân trang -->
-@if (Model.PageCount > 1)
-{
-    <div class="text-center">
-        @Html.PagedListPager(Model, page => Url.Action("Index", new { page, searchString = ViewBag.CurrentSearch, categoryId = ViewBag.CurrentCategory }))
-    </div>
-}
