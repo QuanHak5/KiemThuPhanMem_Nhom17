@@ -1,61 +1,265 @@
-<!DOCTYPE html>
-<html>
+﻿<!DOCTYPE html>
+<html lang="vi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@ViewBag.Title - Fahasa BookStore</title>
-    @Styles.Render("~/Content/css")
-    @Scripts.Render("~/bundles/modernizr")
+    <title>@ViewBag.Title - Fahasa.com</title>
+
+    <!-- Bootstrap 5 & FontAwesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" />
+
+    <style>
+        :root {
+            --fahasa-red: #c92127;
+            --fahasa-red-dark: #a81a1f;
+            --fahasa-bg: #f0f0f0;
+        }
+
+        body {
+            background-color: var(--fahasa-bg);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* 1. TOP PROMO BANNER */
+        .top-promo-bar {
+            background-color: #a30000;
+            color: #fff;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 7px 0;
+            text-align: center;
+        }
+
+            .top-promo-bar .badge-promo {
+                background: #fff;
+                color: #a30000;
+                padding: 2px 8px;
+                border-radius: 4px;
+                margin: 0 6px;
+            }
+
+        /* 2. MAIN HEADER CHUNG */
+        .fahasa-header {
+            background: #fff;
+            padding: 12px 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-logo {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--fahasa-red);
+            letter-spacing: -0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .header-logo:hover {
+                color: var(--fahasa-red-dark);
+            }
+
+        .btn-catalog {
+            background: none;
+            border: none;
+            font-size: 22px;
+            color: #555;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .btn-catalog:hover {
+                background: #f5f5f5;
+                color: var(--fahasa-red);
+            }
+
+        /* Thanh tìm kiếm */
+        .search-box-wrapper {
+            display: flex;
+            align-items: center;
+            border: 2px solid var(--fahasa-red);
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+            width: 100%;
+        }
+
+            .search-box-wrapper input {
+                border: none;
+                outline: none;
+                padding: 8px 14px;
+                font-size: 14px;
+                width: 100%;
+            }
+
+            .search-box-wrapper button {
+                background: var(--fahasa-red);
+                color: #fff;
+                border: none;
+                padding: 8px 24px;
+                font-size: 15px;
+                cursor: pointer;
+                transition: 0.2s;
+            }
+
+                .search-box-wrapper button:hover {
+                    background: var(--fahasa-red-dark);
+                }
+
+        /* Action Menu bên phải */
+        .header-action-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-size: 11px;
+            color: #555;
+            padding: 2px 10px;
+            position: relative;
+            background: none;
+            border: none;
+        }
+
+            .header-action-btn i {
+                font-size: 19px;
+                margin-bottom: 3px;
+                color: #444;
+            }
+
+            .header-action-btn:hover, .header-action-btn:hover i {
+                color: var(--fahasa-red);
+            }
+
+        /* Footer */
+        .main-footer {
+            background: #fff;
+            margin-top: auto;
+            border-top: 1px solid #e5e5e5;
+            padding: 25px 0;
+            font-size: 13px;
+            color: #666;
+        }
+    </style>
+    @RenderSection("styles", required: false)
 </head>
 <body>
-    <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark" style="background-color: #c92127;">
+
+    <!-- Top Banner -->
+    <div class="top-promo-bar">
+        <span>TRI THỨC LÀ MÓN QUÀ ĐẸP</span>
+        <span class="badge-promo">GIẢM ĐẾN 35%</span>
+        <a href="@Url.Action("Index", "Books")" class="text-white text-decoration-underline ms-2">MUA NGAY &rarr;</a>
+    </div>
+
+    <!-- Header & Navigation chung toàn hệ thống -->
+    <header class="fahasa-header">
         <div class="container">
-            @Html.ActionLink("FAHASA", "Index", "Home", new { area = "" }, new { @class = "navbar-brand fw-bold fs-4", style = "letter-spacing: 1px;" })
-            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
-                    aria-expanded="false" aria-label="Toggle navigation">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
-                <ul class="navbar-nav flex-grow-1">
-                    <li class="nav-item">@Html.ActionLink("Trang chủ", "Index", "Home", new { area = "" }, new { @class = "nav-link text-white" })</li>
-                    <li class="nav-item">@Html.ActionLink("Sách", "Index", "Books", new { area = "" }, new { @class = "nav-link text-white" })</li>
-                    <li class="nav-item">@Html.ActionLink("Giỏ hàng", "Index", "Cart", new { area = "" }, new { @class = "nav-link text-white" })</li>
-                    @if (Request.IsAuthenticated)
+            <div class="row align-items-center">
+                <!-- Logo & Menu toggle -->
+                <div class="col-auto d-flex align-items-center gap-2">
+                    <a href="@Url.Action("Index", "Books")" class="header-logo">
+                        <i class="fa-solid fa-book-open"></i> Fahasa.com
+                    </a>
+                    <a href="@Url.Action("Index", "Books")" class="btn-catalog" title="Tất cả danh mục">
+                        <i class="fa-solid fa-table-cells-large"></i>
+                    </a>
+                </div>
+
+                <!-- Ô tìm kiếm toàn cục -->
+                <div class="col">
+                    @using (Html.BeginForm("Index", "Books", FormMethod.Get, new { @class = "m-0" }))
                     {
-                        <li class="nav-item">@Html.ActionLink("Đơn hàng", "Index", "Orders", new { area = "" }, new { @class = "nav-link text-white" })</li>
+                    <div class="search-box-wrapper">
+                        <input type="text" name="searchString" value="@Request.QueryString["searchString"]" placeholder="Tìm kiếm sách, tác giả, tựa đề..." />
+                        <button type="submit" title="Tìm kiếm">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </div>
                     }
-                </ul>
-                <ul class="navbar-nav align-items-sm-center">
+                </div>
+
+                <!-- Tiện ích bên phải: Thông báo, Giỏ hàng, Tài khoản -->
+                <div class="col-auto d-flex align-items-center gap-2">
+                    <a href="#" class="header-action-btn">
+                        <i class="fa-regular fa-bell"></i>
+                        <span>Thông Báo</span>
+                    </a>
+
+                    <a href="@Url.Action("Index", "Cart")" class="header-action-btn">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span>Giỏ Hàng</span>
+                    </a>
+
                     @if (Request.IsAuthenticated)
                     {
-                        <li class="nav-item"><span class="nav-link text-white fw-bold">Xin chào, @User.Identity.Name</span></li>
-                        <li class="nav-item">
-                            @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { @class = "m-0" }))
-                            {
+                    <div class="dropdown">
+                        <button class="header-action-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-regular fa-circle-user"></i>
+                            <span>@User.Identity.Name</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                            <li><a class="dropdown-item" href="@Url.Action("Me", "Account")"><i class="fa-solid fa-user me-2"></i>Tài khoản của tôi</a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("Index", "Orders")"><i class="fa-solid fa-receipt me-2"></i>Đơn hàng đã mua</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { id = "logoutNavForm", @class = "m-0" }))
+                                    {
                                 @Html.AntiForgeryToken()
-                                <button type="submit" class="btn btn-outline-light btn-sm ms-2">Đăng xuất</button>
-                            }
-                        </li>
+                                <button type="submit" class="dropdown-item text-danger">
+                                    <i class="fa-solid fa-right-from-bracket me-2"></i>Đăng xuất
+                                </button>
+                                    }
+                            </li>
+                        </ul>
+                    </div>
                     }
                     else
                     {
-                        <li class="nav-item">@Html.ActionLink("Đăng nhập", "Login", "Account", null, new { @class = "nav-link text-white" })</li>
-                        <li class="nav-item">@Html.ActionLink("Đăng ký", "Register", "Account", null, new { @class = "nav-link text-white" })</li>
+                    <div class="dropdown">
+                        <button class="header-action-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-regular fa-user"></i>
+                            <span>Tài khoản</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                            <li><a class="dropdown-item" href="@Url.Action("Login", "Account")"><i class="fa-solid fa-right-to-bracket me-2"></i>Đăng nhập</a></li>
+                            <li><a class="dropdown-item" href="@Url.Action("Register", "Account")"><i class="fa-solid fa-user-plus me-2"></i>Đăng ký</a></li>
+                        </ul>
+                    </div>
                     }
-                </ul>
+                </div>
             </div>
         </div>
-    </nav>
-    <div class="container body-content">
+    </header>
+
+    <!-- Thân trang thay đổi động giữa các chức năng -->
+    <div class="container my-3 flex-grow-1">
         @RenderBody()
-        <hr />
-        <footer class="text-center text-muted py-3">
-            <p>&copy; @DateTime.Now.Year - Fahasa BookStore - Hệ thống Bán sách Trực tuyến</p>
-        </footer>
     </div>
 
-    @Scripts.Render("~/bundles/jquery")
-    @Scripts.Render("~/bundles/bootstrap")
+    <!-- Footer chung -->
+    <footer class="main-footer">
+        <div class="container text-center">
+            <p class="mb-1"><strong>Fahasa.com</strong> - Hệ thống nhà sách trực tuyến phục vụ bạn đọc toàn quốc.</p>
+            <p class="text-muted mb-0">&copy; @DateTime.Now.Year Fahasa. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
     @RenderSection("scripts", required: false)
 </body>
 </html>
