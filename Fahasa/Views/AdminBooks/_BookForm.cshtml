@@ -1,0 +1,52 @@
+@model Fahasa.Models.BookFormViewModel
+
+<div class="mb-3">
+    @Html.LabelFor(m => m.Title, new { @class = "form-label" })
+    @Html.TextBoxFor(m => m.Title, new { @class = "form-control", maxlength = "200" })
+    @Html.ValidationMessageFor(m => m.Title, "", new { @class = "text-danger" })
+</div>
+
+<div class="mb-3">
+    @Html.LabelFor(m => m.Author, new { @class = "form-label" })
+    @Html.TextBoxFor(m => m.Author, new { @class = "form-control", maxlength = "100" })
+    @Html.ValidationMessageFor(m => m.Author, "", new { @class = "text-danger" })
+</div>
+
+<div class="mb-3">
+    @Html.LabelFor(m => m.CategoryId, new { @class = "form-label" })
+    @Html.DropDownListFor(m => m.CategoryId, (SelectList)ViewBag.Categories, "-- Chọn thể loại --", new { @class = "form-control" })
+    @Html.ValidationMessageFor(m => m.CategoryId, "", new { @class = "text-danger" })
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        @Html.LabelFor(m => m.Price, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.Price, new { @class = "form-control", type = "number", min = "0", step = "1000" })
+        @Html.ValidationMessageFor(m => m.Price, "", new { @class = "text-danger" })
+    </div>
+    <div class="col-md-6 mb-3">
+        @Html.LabelFor(m => m.StockQuantity, new { @class = "form-label" })
+        @Html.TextBoxFor(m => m.StockQuantity, new { @class = "form-control", type = "number", min = "0" })
+        @Html.ValidationMessageFor(m => m.StockQuantity, "", new { @class = "text-danger" })
+    </div>
+</div>
+
+<div class="mb-3">
+    <label class="form-label fw-bold">Ảnh bìa (Tải lên từ máy tính)</label>
+    <input type="file" name="imageFile" class="form-control" accept="image/*" />
+
+    @if (Model != null && !string.IsNullOrEmpty(Model.CoverImageUrl))
+    {
+        <div class="mt-2">
+            <span class="text-muted small">Ảnh hiện tại:</span><br />
+            <img src="@Model.CoverImageUrl" style="height: 100px; border: 1px solid #ccc; margin-top: 5px;" alt="Cover" />
+            <!-- Giữ lại đường dẫn ảnh cũ nếu người dùng không up ảnh mới -->
+            @Html.HiddenFor(m => m.CoverImageUrl)
+        </div>
+    }
+</div>
+
+<div class="mb-3 form-check">
+    @Html.CheckBoxFor(m => m.IsActive, new { @class = "form-check-input" })
+    @Html.LabelFor(m => m.IsActive, new { @class = "form-check-label" })
+</div>

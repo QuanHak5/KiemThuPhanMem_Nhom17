@@ -1,11 +1,9 @@
 ﻿@model PagedList.IPagedList<Fahasa.Models.Book>
 @using PagedList.Mvc;
-
 @{
     ViewBag.Title = "Danh mục sách";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
-
 <style>
     /* Làm đẹp thanh tìm kiếm */
     .search-box {
@@ -141,6 +139,14 @@
                     </div>
                     <div style="margin-top: auto;">
                         <a href="@Url.Action("Details", "Books", new { id = item.BookId })" class="btn btn-fahasa">Xem chi tiết</a>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div style="margin-top:8px;">
+                                <a href="@Url.Action("Edit", "AdminBooks", new { id = item.BookId })" class="btn btn-sm btn-outline-primary">Sửa</a>
+                                <a href="@Url.Action("Delete", "AdminBooks", new { id = item.BookId })" class="btn btn-sm btn-outline-danger">Xóa</a>
+                            </div>
+                        }
                     </div>
                 </div>
             </div>

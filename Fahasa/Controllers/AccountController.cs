@@ -43,9 +43,10 @@ namespace Fahasa.Controllers
                     return Invalid("Login", model, 401);
                 }
                 Session.Clear();
-                FormsAuthentication.SetAuthCookie(user.Username, false);
+                SignInWithRole(user);
                 if (WantsJson) return Json(new { success = true, user = PublicUser(user) });
                 if (Url.IsLocalUrl(returnUrl)) return Redirect(returnUrl);
+                if (user.Role == AppRoles.Admin) return RedirectToAction("Index", "AdminBooks");
                 return RedirectToAction("Index", "Home");
             }
             catch (SqlException) { return Unavailable("Login", model); }
@@ -70,6 +71,8 @@ namespace Fahasa.Controllers
             try
             {
                 int id = users.Create(model);
+
+                EnsureDefaultRole(id);
                 if (WantsJson)
                 {
                     Response.StatusCode = 201;
@@ -161,7 +164,41 @@ namespace Fahasa.Controllers
             Response.TrySkipIisCustomErrors = true;
             return Json(new { success = false, message }, JsonRequestBehavior.AllowGet);
         }
+        private void SignInWithRole(User user)
+        {
+            // Tài khoản cũ có Role null thì coi như Customer
+            string role = string.IsNullOrWhiteSpace(user.Role) ? AppRoles.Customer : user.Role;
 
+            var ticket = new FormsAuthenticationTicket(
+                1, user.Username, DateTime.Now, DateTime.Now.Add(FormsAuthentication.Timeout),
+                false, role, FormsAuthentication.FormsCookiePath);
+
+            Response.Cookies.Add(new System.Web.HttpCookie(
+                FormsAuthentication.FormsCookieName, FormsAuthentication.Encrypt(ticket))
+            {
+                HttpOnly = true,
+                Secure = FormsAuthentication.RequireSSL,
+                Path = FormsAuthentication.FormsCookiePath
+            });
+        }
+
+        // Gán Customer ngay sau khi đăng ký, không phụ thuộc vào code bên trong UserRepository.Create
+        private void EnsureDefaultRole(int userId)
+        {
+            try
+            {
+                using (var db = new FahasaContext())
+                {
+                    var u = db.Users.Find(userId);
+                    if (u != null && string.IsNullOrWhiteSpace(u.Role))
+                    {
+                        u.Role = AppRoles.Customer;
+                        db.SaveChanges();
+                    }
+                }
+            }
+            catch (Exception) { /* Login vẫn coi Role null là Customer */ }
+        }
         protected override void OnException(ExceptionContext context)
         {
             if (context.Exception is HttpAntiForgeryException)

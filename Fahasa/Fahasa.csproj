@@ -132,14 +132,18 @@
     <Compile Include="App_Start\FilterConfig.cs" />
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Controllers\AccountController.cs" />
+    <Compile Include="Controllers\AdminBooksController.cs" />
     <Compile Include="Controllers\BooksController.cs" />
     <Compile Include="Controllers\CartController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\OrdersController.cs" />
+    <Compile Include="Filters\AdminAuthorizeAttribute.cs" />
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="Models\AppRoles.cs" />
     <Compile Include="Models\Book.cs" />
+    <Compile Include="Models\BookFormViewModel.cs" />
     <Compile Include="Models\Category.cs" />
     <Compile Include="Models\FahasaContext.cs" />
     <Compile Include="Models\Order.cs" />
@@ -212,6 +216,11 @@
     <Content Include="Views\Orders\Success.cshtml" />
     <Content Include="Views\Account\Login.cshtml" />
     <Content Include="Views\Account\Register.cshtml" />
+    <Content Include="Views\AdminBooks\Index.cshtml" />
+    <Content Include="Views\AdminBooks\_BookForm.cshtml" />
+    <Content Include="Views\AdminBooks\Create.cshtml" />
+    <Content Include="Views\AdminBooks\Edit.cshtml" />
+    <Content Include="Views\AdminBooks\Delete.cshtml" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />

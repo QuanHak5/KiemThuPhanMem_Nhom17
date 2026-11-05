@@ -1,0 +1,71 @@
+@model PagedList.IPagedList<Fahasa.Models.Book>
+@using PagedList.Mvc
+@{
+    ViewBag.Title = "Quản lý sách";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2 class="my-4" style="color:#c92127; font-weight:bold; border-bottom:2px solid #c92127; padding-bottom:10px;">Quản lý sách</h2>
+
+@if (TempData["Success"] != null)
+{<div class="alert alert-success" role="status">@TempData["Success"]</div>}
+@if (TempData["Error"] != null)
+{<div class="alert alert-danger" role="alert">@TempData["Error"]</div>}
+
+<div class="d-flex justify-content-between align-items-center mb-3" style="gap:10px;">
+    @using (Html.BeginForm("Index", "AdminBooks", FormMethod.Get, new { @class = "d-flex", style = "gap:8px;" }))
+    {
+        @Html.TextBox("searchString", ViewBag.CurrentSearch as string, new { @class = "form-control", placeholder = "Tìm tên sách, tác giả..." })
+        <button type="submit" class="btn btn-secondary">Tìm</button>
+    }
+    @Html.ActionLink("+ Thêm sách mới", "Create", null, new { @class = "btn btn-danger" })
+</div>
+
+<div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Ảnh</th>
+                <th>Tên sách</th>
+                <th>Tác giả</th>
+                <th>Thể loại</th>
+                <th class="text-end">Giá</th>
+                <th class="text-end">Tồn kho</th>
+                <th>Trạng thái</th>
+                <th style="width:140px;">Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var b in Model)
+            {
+                <tr class="@(b.IsActive ? "" : "table-secondary")">
+                    <td><img src="@b.CoverImageUrl" alt="" style="height:50px;" onerror="this.style.visibility='hidden'" /></td>
+                    <td>@b.Title</td>
+                    <td>@b.Author</td>
+                    <td>@(b.Category != null ? b.Category.CategoryName : "")</td>
+                    <td class="text-end">@b.Price.ToString("N0") đ</td>
+                    <td class="text-end">@b.StockQuantity</td>
+                    <td>@(b.IsActive ? "Đang bán" : "Đã ẩn")</td>
+                    <td>
+                        @Html.ActionLink("Sửa", "Edit", new { id = b.BookId }, new { @class = "btn btn-sm btn-outline-primary" })
+                        @if (b.IsActive)
+                        {
+                            @Html.ActionLink("Xóa", "Delete", new { id = b.BookId }, new { @class = "btn btn-sm btn-outline-danger" })
+                        }
+                    </td>
+                </tr>
+            }
+            @if (!Model.Any())
+            {
+                <tr><td colspan="8" class="text-center text-muted py-4">Không có sách nào.</td></tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@if (Model.PageCount > 1)
+{
+    <div class="text-center">
+        @Html.PagedListPager(Model, p => Url.Action("Index", new { page = p, searchString = ViewBag.CurrentSearch }))
+    </div>
+}
