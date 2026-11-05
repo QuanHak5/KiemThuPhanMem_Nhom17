@@ -1,0 +1,25 @@
+@model Fahasa.Models.BookFormViewModel
+@{
+    ViewBag.Title = "Sửa sách";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="row justify-content-center my-4">
+    <div class="col-md-8">
+        <h2>Sửa sách</h2>
+
+        <!-- Đã thêm thuộc tính enctype vào dòng dưới đây -->
+        @using (Html.BeginForm("Edit", "AdminBooks", FormMethod.Post, new { enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.BookId)
+            @Html.ValidationSummary(true, "", new { @class = "text-danger", role = "alert" })
+
+            @Html.Partial("_BookForm", Model)
+
+            <button type="submit" class="btn btn-danger">Cập nhật</button>
+            @Html.ActionLink("Quay lại", "Index", null, new { @class = "btn btn-outline-secondary" })
+        }
+    </div>
+</div>
+
+@section scripts { @Scripts.Render("~/bundles/jqueryval") }

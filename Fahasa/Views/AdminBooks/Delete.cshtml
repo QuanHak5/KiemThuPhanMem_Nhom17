@@ -1,0 +1,28 @@
+@model Fahasa.Models.Book
+@{
+    ViewBag.Title = "Xóa sách";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<div class="row justify-content-center my-4">
+    <div class="col-md-6">
+        <h2 class="text-danger">Xác nhận xóa sách</h2>
+        <p>Bạn có chắc muốn ngừng kinh doanh cuốn sách sau? Sách sẽ bị ẩn khỏi cửa hàng nhưng lịch sử đơn hàng vẫn được giữ nguyên.</p>
+        <dl class="row">
+            <dt class="col-sm-4">Tên sách</dt>
+            <dd class="col-sm-8">@Model.Title</dd>
+            <dt class="col-sm-4">Tác giả</dt>
+            <dd class="col-sm-8">@Model.Author</dd>
+            <dt class="col-sm-4">Giá</dt>
+            <dd class="col-sm-8">@Model.Price.ToString("N0") đ</dd>
+            <dt class="col-sm-4">Tồn kho</dt>
+            <dd class="col-sm-8">@Model.StockQuantity</dd>
+        </dl>
+        @using (Html.BeginForm("Delete", "AdminBooks", FormMethod.Post))
+        {
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.BookId" />
+            <button type="submit" class="btn btn-danger">Xác nhận xóa</button>
+            @Html.ActionLink("Hủy", "Index", null, new { @class = "btn btn-outline-secondary" })
+        }
+    </div>
+</div>

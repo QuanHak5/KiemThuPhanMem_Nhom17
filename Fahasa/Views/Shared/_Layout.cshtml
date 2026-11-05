@@ -18,16 +18,31 @@
             <div class="collapse navbar-collapse d-sm-inline-flex justify-content-between">
                 <ul class="navbar-nav flex-grow-1">
                     <li class="nav-item">@Html.ActionLink("Trang chủ", "Index", "Books", new { area = "" }, new { @class = "nav-link text-white" })</li>
-                    <li class="nav-item">@Html.ActionLink("Giỏ hàng", "Index", "Cart", new { area = "" }, new { @class = "nav-link text-white" })</li>
-                    @if (Request.IsAuthenticated)
+                    @if (User.IsInRole("Admin"))
                     {
-                        <li class="nav-item">@Html.ActionLink("Đơn hàng", "Index", "Orders", new { area = "" }, new { @class = "nav-link text-white" })</li>
+                        <li class="nav-item">@Html.ActionLink("Quản lý sách", "Index", "AdminBooks", new { area = "" }, new { @class = "nav-link text-white" })</li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">@Html.ActionLink("Giỏ hàng", "Index", "Cart", new { area = "" }, new { @class = "nav-link text-white" })</li>
+                        if (Request.IsAuthenticated)
+                        {
+                            <li class="nav-item">@Html.ActionLink("Đơn hàng", "Index", "Orders", new { area = "" }, new { @class = "nav-link text-white" })</li>
+                        }
                     }
                 </ul>
                 <ul class="navbar-nav align-items-sm-center">
                     @if (Request.IsAuthenticated)
                     {
-                        <li class="nav-item"><span class="nav-link text-white fw-bold">Xin chào, @User.Identity.Name</span></li>
+                        <!-- Dòng lời chào có badge Admin -->
+                        <li class="nav-item">
+                            <span class="nav-link text-white fw-bold">
+                                Xin chào, @User.Identity.Name
+                                @if (User.IsInRole("Admin"))
+                                {<span class="badge bg-warning text-dark ms-1">Admin</span>}
+                            </span>
+                        </li>
+                        <!-- Đã bổ sung lại thẻ mở <li> cho nút Đăng xuất -->
                         <li class="nav-item">
                             @using (Html.BeginForm("Logout", "Account", FormMethod.Post, new { @class = "m-0" }))
                             {
